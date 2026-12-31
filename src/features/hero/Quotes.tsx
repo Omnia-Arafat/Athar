@@ -38,18 +38,16 @@ export function Quotes({ quotes }: { quotes: Quote[] }) {
     };
   }, [quotes.length]);
   return (
-    <div className={styles.calm}>
-      <figure ref={box} className={styles.quote} data-title={quote.source} data-info={quote.info}>
-        <blockquote style={{ margin: 0 }}>
-          <p className={`${styles.words} ${styles[quote.style]}`} dir="rtl" lang="ar">
-            {quote.text.map((part) => (
-              <span key={part}>{part}</span>
-            ))}
-          </p>
-          {quote.meaning && <p className={`meaning ${styles.quoteMeaning}`}>{quote.meaning}</p>}
-        </blockquote>
-        <figcaption className={styles.source}>{quote.source}</figcaption>
-      </figure>
-    </div>
+    <figure ref={box} className={styles.quote} data-title={quote.source} data-info={quote.info}>
+      <blockquote style={{ margin: 0 }}>
+        <p className={`${styles.words} ${styles[quote.style]}`} dir="rtl" lang="ar">
+          {quote.text.map((part) => (
+            <span key={part}>{part}</span>
+          ))}
+        </p>
+        {quote.meaning && <p className={`meaning ${styles.quoteMeaning}`}>{quote.meaning}</p>}
+      </blockquote>
+      <figcaption className={styles.source}>{quote.source}</figcaption>
+    </figure>
   );
 }

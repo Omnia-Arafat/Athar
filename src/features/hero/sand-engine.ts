@@ -43,6 +43,8 @@ export class SandEngine implements Engine {
   /** Where the sand is seen from. It never moves: only what is pressed into the sand answers the pointer. */
   private readonly cam = [0, 2.6, 1.75];
   private half: [number, number] | null = null;
+  /** Where the ripples lie low, behind the quote: the middle and the reach, on the sand. */
+  private calm = [0, 0, 1, 1];
   private wordMask = document.createElement("canvas");
   private trailMask = document.createElement("canvas");
   private map: HeightMap | null = null;
@@ -132,6 +134,15 @@ export class SandEngine implements Engine {
     return [O[0] - d[0] * t, O[2] - d[2] * t];
   }
 
+  private behindQuote(W: number) {
+    const quote = this.hero.querySelector("figure");
+    if (!quote) return [0, 99, 1, 1];
+    const y = quote.offsetTop + quote.offsetHeight / 2,
+      reach = quote.offsetHeight / 2 + 34;
+    const [x, z] = this.hit(W / 2, y);
+    return [x, z, this.hit(W / 2 + Math.min(560, W * 0.62), y)[0] - x, this.hit(W / 2, y + reach)[1] - z];
+  }
+
   private measure() {
     if (!this.program && !this.cpu) return;
     const W = this.hero.clientWidth,
@@ -146,6 +157,7 @@ export class SandEngine implements Engine {
     const far = this.hit(W, 0),
       near = this.hit(W, Hh);
     this.half = [far[0] * 1.08, Math.max(-far[1], near[1]) * 1.08];
+    this.calm = this.behindQuote(W);
     const D = 400,
       tc = this.wordMask;
     tc.width = Math.min(3000, this.half[0] * 2 * D);
@@ -228,6 +240,7 @@ export class SandEngine implements Engine {
         (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b
       );
     };
+    const [cx, cz, rx, rz] = this.calm as [number, number, number, number];
     for (let y = 0; y < h; y++) {
       const a = this.hit(W / 2, (y / h) * Hh),
         b = this.hit(W / 2 + 100, (y / h) * Hh);
@@ -241,9 +254,12 @@ export class SandEngine implements Engine {
           tx = Math.round((px / (2 * R[0]) + 0.5) * tw);
         z.v[i] = tx >= 0 && ty >= 0 && tx < tw && ty < th ? im[(ty * tw + tx) * 4] / 255 : 0;
         const o = ns(px * 1.1 + 40, pz * 1.1 + 40) * 4 + ns(px * 2.7 + 47, pz * 2.7 + 47) * 1.6,
-          s = Math.sin(pz * 30 + px * 5 + o * 2.6) * 0.5 + 0.5;
+          s = Math.sin(pz * 30 + px * 5 + o * 2.6) * 0.5 + 0.5,
+          q = ((px - cx) / rx) ** 2 + ((pz - cz) / rz) ** 2,
+          low = 1 - 0.86 * Math.exp(-1.3 * q * q);
         z.g[i] =
-          s * s * 0.011 * (0.35 + ns(px * 0.9 + 43, pz * 0.9 + 43)) + ns(px * 0.8 + 40, pz * 0.8 + 40) * 0.09;
+          s * s * 0.011 * low * (0.35 + ns(px * 0.9 + 43, pz * 0.9 + 43)) +
+          ns(px * 0.8 + 40, pz * 0.8 + 40) * 0.09;
         z.k[i] = hs(x, y);
       }
     }
@@ -483,6 +499,7 @@ export class SandEngine implements Engine {
       t = isStill() ? 0 : (n - this.startedAt) / 1000;
     g.uniform2f(u("res"), this.canvas.width, this.canvas.height);
     g.uniform2f(u("R"), this.half[0], this.half[1]);
+    g.uniform4f(u("calm"), this.calm[0]!, this.calm[1]!, this.calm[2]!, this.calm[3]!);
     g.uniform3f(u("O"), this.cam[0], this.cam[1], this.cam[2]);
     g.uniform1f(u("T"), t);
     g.uniform1f(u("rev"), this.reveal);
