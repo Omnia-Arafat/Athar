@@ -91,3 +91,13 @@
     display: block;
   }
 }
+/* On a phone the logo already leads to the sites, and long words may take two lines rather than push a button out. */
+@media (max-width: 480px) {
+  .roomy:lang(en) {
+    display: none !important;
+  }
+  .nav > a:not(.pill) {
+    white-space: normal;
+    line-height: 1.25;
+  }
+}

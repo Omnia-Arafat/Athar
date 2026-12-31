@@ -12,8 +12,8 @@ import styles from "./SiteHeader.module.css";
 
 export function SiteHeader({ locale, t, page }: { locale: Locale; t: Dictionary; page: "home" | "why" }) {
   const home = pathFor(locale);
-  const link = (href: string, text: ReactNode, wide = false) => (
-    <Link className={`line-link ${wide ? styles.wide : ""}`} href={href}>
+  const link = (href: string, text: ReactNode, room?: "wide" | "roomy") => (
+    <Link className={`line-link ${room ? styles[room] : ""}`} href={href}>
       {text}
     </Link>
   );
@@ -25,14 +25,14 @@ export function SiteHeader({ locale, t, page }: { locale: Locale; t: Dictionary;
       <nav className={styles.nav} aria-label={t.nav.page}>
         {page === "home" ? (
           <>
-            {link("#sites", t.nav.sites, true)}
-            {link("#journey", t.nav.journey, true)}
-            {link("#tree", t.nav.tree, true)}
+            {link("#sites", t.nav.sites, "wide")}
+            {link("#journey", t.nav.journey, "wide")}
+            {link("#tree", t.nav.tree, "wide")}
             {link(pathFor(locale, "/why"), t.nav.why)}
           </>
         ) : (
           <>
-            {link(`${home}#sites`, t.nav.sites)}
+            {link(`${home}#sites`, t.nav.sites, "roomy")}
             {link("#join", t.nav.join)}
           </>
         )}
