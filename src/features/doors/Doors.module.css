@@ -1,0 +1,171 @@
+.section {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 60px 28px 110px;
+  text-align: center;
+}
+.hadith {
+  margin: 0;
+}
+.hadith blockquote {
+  margin: 0;
+}
+.arabic {
+  max-width: 900px;
+  margin: 0 auto;
+  font-family: var(--font-poetry), serif;
+  font-size: clamp(1.56rem, 2.8vw, 2.375rem);
+  line-height: 1.95;
+  text-wrap: balance;
+}
+.meaning {
+  max-width: 780px;
+  margin: 1rem auto 0;
+  font-size: clamp(1.25rem, 1.8vw, 1.56rem);
+  line-height: 1.5;
+}
+.hadith figcaption {
+  margin-top: 0.6rem;
+  color: var(--muted);
+  font-size: 1.06rem;
+  font-weight: 700;
+}
+.mark {
+  color: #8e3613;
+  background: linear-gradient(var(--amber), var(--amber)) 50% 88% / 100% 7px no-repeat;
+}
+.title {
+  margin: 72px 0 34px;
+  font-size: clamp(2.375rem, 4.4vw, 3.875rem);
+  line-height: 1.4;
+}
+.title:lang(ar) {
+  word-spacing: 0.14em;
+}
+.doors {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(3, minmax(0, 250px));
+  justify-content: center;
+  gap: clamp(12px, 4vw, 56px);
+}
+.door {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 1.5;
+}
+.wall {
+  position: relative;
+  display: block;
+  aspect-ratio: 25 / 36;
+  perspective: 1100px;
+}
+.frame {
+  position: absolute;
+  inset: 0;
+  border-radius: 50% 50% 0 0 / 35% 35% 0 0;
+  background: linear-gradient(90deg, #c9ae78, #f7ecd2 12%, #dec596 50%, #f7ecd2 88%, #b99b62);
+  box-shadow: 0 26px 34px -20px rgb(60 35 10 / 0.7);
+}
+.inside {
+  position: absolute;
+  inset: 7% 9% 0;
+  border-radius: 50% 50% 0 0 / 33% 33% 0 0;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 62%, #fff6d8, #f2b365 62%, #b8652a);
+  box-shadow: inset 0 12px 26px rgb(60 25 5 / 0.6);
+}
+.inside canvas {
+  position: absolute;
+  left: 0;
+  bottom: 3%;
+  width: 100%;
+  height: 72%;
+}
+.leaf {
+  position: absolute;
+  top: 7%;
+  bottom: 0;
+  width: 41%;
+  transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(0.3, 0.9, 0.3, 1);
+  background:
+    radial-gradient(circle at var(--h) 55%, #f2c14e 0 5px, #8a6320 5.5px 7px, transparent 7.5px),
+    linear-gradient(90deg, rgb(0 0 0 / 0.28), transparent 30%, rgb(255 255 255 / 0.1) 60%, rgb(0 0 0 / 0.22)),
+    repeating-conic-gradient(
+        from 45deg,
+        rgb(255 226 160 / 0.4) 0 3deg,
+        transparent 3deg 87deg,
+        rgb(255 226 160 / 0.4) 87deg 90deg
+      )
+      0 0 / 26px 26px,
+    var(--c);
+  box-shadow:
+    inset 0 0 0 4px rgb(0 0 0 / 0.25),
+    inset 0 0 0 5.5px rgb(255 226 160 / 0.5);
+}
+.a {
+  --h: 88%;
+  left: 9%;
+  transform-origin: 0 50%;
+  border-radius: 100% 0 0 0 / 33% 0 0 0;
+  transform: rotateY(-16deg);
+}
+.b {
+  --h: 12%;
+  right: 9%;
+  transform-origin: 100% 50%;
+  border-radius: 0 100% 0 0 / 0 33% 0 0;
+  transform: rotateY(16deg);
+}
+.door:hover .a,
+.door:focus-visible .a,
+.door[data-open="true"] .a {
+  transform: rotateY(-104deg);
+}
+.door:hover .b,
+.door:focus-visible .b,
+.door[data-open="true"] .b {
+  transform: rotateY(104deg);
+}
+.sill {
+  display: block;
+  height: 14px;
+  margin: 0 -5%;
+  border-radius: 3px;
+  background: linear-gradient(#f7ecd2 45%, #b99b62 46%);
+}
+.door strong {
+  display: block;
+  margin-top: 14px;
+  font-size: clamp(1.44rem, 2.6vw, 2.1rem);
+}
+.door small {
+  display: block;
+  color: var(--muted);
+  font-size: clamp(0.94rem, 1.2vw, 1.06rem);
+}
+@media (max-width: 820px) {
+  .section {
+    padding-inline: 20px;
+  }
+}
+/* Three doors on a small phone: the names shrink before they can push the page wider. */
+@media (max-width: 480px) {
+  .section {
+    padding-inline: 14px;
+  }
+  .doors {
+    gap: 10px;
+  }
+  .door {
+    min-width: 0;
+  }
+  .door strong {
+    font-size: clamp(1.1rem, 5.4vw, 1.44rem);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+}

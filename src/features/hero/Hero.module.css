@@ -1,0 +1,130 @@
+.hero {
+  position: relative;
+  min-height: 780px;
+  overflow: hidden;
+  background: var(--sand);
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+}
+.sand {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* The wind has smoothed the sand behind the words: they read clearly, and the heading below stays the first thing seen. */
+.calm {
+  position: relative;
+  width: min(1080px, 100%);
+  margin: 22px auto 0;
+  padding-top: 12px;
+}
+.calm::before {
+  content: "";
+  position: absolute;
+  inset: -50% -6% -14%;
+  /* Many small steps, so the light dies away with no edge to see. */
+  background: radial-gradient(
+    closest-side,
+    rgb(243 228 196 / 0.84) 0%,
+    rgb(243 228 196 / 0.81) 16%,
+    rgb(243 228 196 / 0.72) 30%,
+    rgb(243 228 196 / 0.57) 44%,
+    rgb(243 228 196 / 0.39) 57%,
+    rgb(243 228 196 / 0.23) 69%,
+    rgb(243 228 196 / 0.11) 80%,
+    rgb(243 228 196 / 0.035) 91%,
+    rgb(243 228 196 / 0) 100%
+  );
+  pointer-events: none;
+}
+.quote {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+  max-width: 1000px;
+  min-height: 8rem;
+  margin: 0 auto;
+  padding: 0 24px;
+  text-align: center;
+}
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 3rem;
+  font-size: clamp(1.44rem, 2.7vw, 2.31rem);
+  line-height: 1.9;
+}
+.quran {
+  font-family: var(--font-quran), var(--font-prose), serif;
+}
+.poetry {
+  font-family: var(--font-poetry), serif;
+}
+.display {
+  font-family: var(--font-display), serif;
+}
+.quoteMeaning {
+  color: #33261a;
+  font-size: clamp(1.125rem, 1.7vw, 1.5rem);
+  line-height: 1.4;
+}
+.source {
+  color: #3e2f20;
+  font-size: 1.06rem;
+  font-weight: 700;
+}
+/* In rows, not pinned: with larger text the sand grows and nothing covers anything. */
+.title {
+  position: relative;
+  align-self: center;
+  color: #6b4c2f;
+  font-size: clamp(84px, 16.5vw, 236px);
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+.title:lang(en) {
+  font-size: clamp(40px, 11.6vw, 168px);
+}
+/* With scripts on, the sand will write it. If it cannot, the plain words come after a moment. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-js="on"]:not([data-motion="still"])) .title:not([data-sand]) {
+    animation: arrive 0.6s 4.5s backwards;
+  }
+}
+.title[data-sand="drawn"] {
+  color: transparent;
+}
+@keyframes arrive {
+  from {
+    color: transparent;
+  }
+}
+.invite {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0 24px 34px;
+  text-align: center;
+}
+.lead {
+  max-width: 38.75rem;
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  font-weight: 500;
+  line-height: 1.7;
+  text-wrap: balance;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.9rem;
+}

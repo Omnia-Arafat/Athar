@@ -1,0 +1,60 @@
+.footer {
+  position: relative;
+  background: var(--night);
+  color: var(--on-night);
+}
+.wing {
+  height: 12px;
+  background: var(--wing);
+}
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.1rem 2.5rem;
+  max-width: 1224px;
+  margin: 0 auto;
+  padding: 36px 28px 44px;
+}
+/* The hoopoe perches in the left corner of the home page. */
+.perch {
+  padding-left: 170px;
+}
+.logo {
+  width: auto;
+  height: 74px;
+  margin-bottom: 10px;
+}
+.logo:lang(en) {
+  height: 42px;
+}
+.icons {
+  display: flex;
+  gap: 0.75rem;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border: 1.5px solid #6fa3a5;
+  border-radius: 18px;
+  color: var(--on-night);
+  transition:
+    background 0.25s,
+    color 0.25s,
+    border-color 0.25s,
+    transform 0.35s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.icon:hover {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--ink);
+  transform: translateY(-4px);
+}
+@media (max-width: 640px) {
+  .perch {
+    padding-left: 110px;
+  }
+}

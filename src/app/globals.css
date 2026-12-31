@@ -1,0 +1,194 @@
+/* Athar's identity: ink, rust, night and sand. Sizes are in rem so the visitor's text size reaches everything. */
+:root {
+  --ink: #1b1612;
+  --rust: #a8431a;
+  --rust-deep: #7c2e0f;
+  --night: #0b2530;
+  --night-soft: #0f2e38;
+  --teal: #0f3e4a;
+  --amber: #f2b365;
+  --sand: #ebd5ac;
+  --sand-light: #efe1c6;
+  --paper: #fff8ea;
+  --page: #fffdf6;
+  --muted: #5b4a38;
+  --muted-deep: #4a3b2c;
+  --on-night: #f6efe0;
+  --on-night-soft: #b9d3d3;
+  --wing: repeating-linear-gradient(90deg, #1b1612 0 14px, #fff 14px 28px);
+  --spring: cubic-bezier(0.2, 1.4, 0.4, 1);
+  --focus: var(--rust);
+  scrollbar-color: var(--rust) #dcc79b;
+  accent-color: var(--rust);
+  color-scheme: light;
+}
+html {
+  font-size: 100%;
+  background: var(--sand-light);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 1rem;
+}
+html[data-text="large"] {
+  font-size: 112.5%;
+}
+html[data-text="larger"] {
+  font-size: 125%;
+}
+html[data-contrast="high"] {
+  --muted: #2b2118;
+  --muted-deep: #1b1612;
+  --rust: #7c2e0f;
+  --on-night: #ffffff;
+  --on-night-soft: #ffffff;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-body), "Noto Sans Arabic", system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.75;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: rgb(242 179 101 / 0.35);
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  text-wrap: balance;
+}
+p {
+  margin: 0;
+}
+a {
+  color: var(--rust);
+}
+a:hover {
+  color: var(--rust-deep);
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+canvas,
+svg {
+  display: block;
+}
+::selection {
+  background: var(--rust);
+  color: var(--paper);
+}
+.night ::selection,
+.night::selection {
+  background: var(--amber);
+  color: var(--ink);
+}
+.night {
+  --focus: var(--amber);
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+main:focus {
+  outline: none;
+}
+
+/* The scroll bar is a strip of sand with a rust trace in it. */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #dcc79b;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--rust);
+    border: 4px solid #dcc79b;
+    border-radius: 99px;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.display {
+  font-family: var(--font-display), serif;
+  font-weight: 700;
+}
+/* The meaning of an Arabic text, for readers of English. */
+.meaning {
+  font-family: var(--font-prose), serif;
+  font-style: italic;
+  text-wrap: balance;
+}
+/* A link whose line grows to meet the pointer. */
+.line-link {
+  color: inherit;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 100% 92% / 0 2px no-repeat;
+  transition: background-size 0.35s;
+}
+[dir="ltr"] .line-link {
+  background-position: 0 92%;
+}
+.line-link:hover {
+  color: inherit;
+  background-size: 100% 2px;
+}
+.line-link[aria-current] {
+  background-size: 100% 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="still"]) {
+    scroll-behavior: smooth;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+html[data-motion="still"] *,
+html[data-motion="still"] *::before,
+html[data-motion="still"] *::after {
+  transition: none !important;
+  animation: none !important;
+}
+@media (forced-colors: active) {
+  button,
+  input,
+  textarea,
+  select {
+    border: 1px solid ButtonText !important;
+  }
+  [aria-pressed="true"],
+  [aria-checked="true"] {
+    outline: 3px solid Highlight;
+  }
+}
+@media print {
+  canvas,
+  nav,
+  [data-screen-only] {
+    display: none !important;
+  }
+}

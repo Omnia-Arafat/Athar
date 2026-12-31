@@ -1,0 +1,66 @@
+.loader {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  color: var(--rust);
+}
+.trail {
+  display: flex;
+  gap: 0.9rem;
+}
+.trail svg {
+  width: 2.1rem;
+  height: 2.6rem;
+  overflow: visible;
+  opacity: 0.18;
+  animation: step 2.1s linear infinite;
+  animation-delay: calc(var(--i) * 0.28s);
+}
+/* It walks the way the page is read. */
+.trail svg path {
+  transform: rotate(-78deg);
+}
+[dir="ltr"] .trail svg path {
+  transform: rotate(78deg);
+}
+.trail svg:nth-child(odd) {
+  translate: 0 -0.5rem;
+}
+.trail svg:nth-child(even) {
+  translate: 0 0.5rem;
+}
+.text {
+  color: var(--muted);
+  font-family: var(--font-display), serif;
+  font-size: 1.6rem;
+}
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--sand);
+}
+@keyframes step {
+  0% {
+    opacity: 0;
+    scale: 1.35;
+  }
+  6% {
+    opacity: 1;
+    scale: 1;
+  }
+  45% {
+    opacity: 1;
+  }
+  85%,
+  100% {
+    opacity: 0;
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trail svg {
+    opacity: 0.8;
+  }
+}

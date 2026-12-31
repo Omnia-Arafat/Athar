@@ -1,0 +1,44 @@
+.page {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.1rem;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 3rem 1.5rem;
+  background: var(--sand);
+  text-align: center;
+}
+.trail {
+  display: flex;
+  gap: 1.1rem;
+  margin-bottom: 1rem;
+  color: #6b4c2f;
+}
+/* The prints fade one after another: the wind is taking them. */
+.trail svg {
+  width: 2.6rem;
+  height: 3.2rem;
+  opacity: calc(1 - var(--i) * 0.19);
+}
+.trail path {
+  transform: rotate(-78deg);
+}
+[dir="ltr"] .trail path {
+  transform: rotate(78deg);
+}
+.page h1 {
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  line-height: 1.4;
+}
+.page p {
+  max-width: 34rem;
+  font-size: 1.25rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}

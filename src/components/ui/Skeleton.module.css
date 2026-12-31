@@ -1,0 +1,90 @@
+/* Places held for what is on its way. The wind passes over them as it does over sand. */
+.skeleton {
+  --base: rgb(27 22 18 / 0.1);
+  --wind: rgb(255 255 255 / 0.5);
+  display: grid;
+  gap: 1rem;
+}
+.dark {
+  --base: rgb(255 255 255 / 0.12);
+  --wind: rgb(255 255 255 / 0.16);
+}
+.bone {
+  display: block;
+  border-radius: 12px;
+  background:
+    linear-gradient(100deg, transparent 30%, var(--wind) 50%, transparent 70%) 0 0 / 300% 100%,
+    var(--base);
+  animation: wind 1.9s ease-in-out infinite;
+}
+.panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2rem 3.5rem;
+  min-height: 37.5rem;
+}
+.words {
+  flex: 1 1 20rem;
+  display: grid;
+  gap: 1rem;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.object {
+  flex: 1.7 1 28rem;
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 26rem;
+}
+.spread {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+}
+.spread .bone:first-child {
+  border-radius: 8px 3px 3px 8px;
+}
+.spread .bone:last-child {
+  border-radius: 3px 8px 8px 3px;
+}
+.ring {
+  width: min(26rem, 90%);
+  aspect-ratio: 2 / 1;
+  border-radius: 50%;
+}
+.school {
+  width: min(20rem, 80%);
+  height: 15rem;
+  border-radius: 50% 50% 6px 6px / 60% 60% 6px 6px;
+}
+@keyframes wind {
+  from {
+    background-position:
+      130% 0,
+      0 0;
+  }
+  to {
+    background-position:
+      -30% 0,
+      0 0;
+  }
+}
+@media (max-width: 820px) {
+  .spread {
+    grid-template-columns: 1fr;
+  }
+  .spread .bone:first-child {
+    display: none;
+  }
+  .object {
+    height: 20rem;
+    flex-basis: 100%;
+  }
+}
