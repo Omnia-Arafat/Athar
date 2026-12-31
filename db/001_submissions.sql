@@ -1,5 +1,5 @@
--- "Show your work": messages from the form on /why. Run once in Supabase's SQL editor.
-create table if not exists public.submissions (
+-- "Show your work": messages from the form on /why. Run once: pnpm db:setup (safe to run again).
+create table if not exists submissions (
   id bigint generated always as identity primary key,
   created_at timestamptz not null default now(),
   name text not null check (char_length(name) between 2 and 80),
@@ -12,7 +12,3 @@ create table if not exists public.submissions (
   -- For the owner, in the table editor: tick it once answered.
   answered boolean not null default false
 );
-
--- Closed to the public keys: no policies, so only the server's secret key can write or read.
-alter table public.submissions enable row level security;
-revoke all on public.submissions from anon, authenticated;

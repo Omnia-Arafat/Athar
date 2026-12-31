@@ -23,12 +23,12 @@ pnpm dev          # http://localhost:3000
 
 Copy `.env.example` to `.env.local`. Nothing is required to run locally.
 
-| Name                                  | Why                                                                                                                  |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`                | The site's address, for search engines, the sitemap and shared cards. Set it before building for production.         |
-| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Where "Show your work" messages are kept. Run `db/001_submissions.sql` there once. Server only: never share the key. |
+| Name                   | Why                                                                                                                                  |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_SITE_URL` | The site's address, for search engines, the sitemap and shared cards. Set it before building for production.                         |
+| `DATABASE_URL`         | Where "Show your work" messages are kept (Neon Postgres). Run `pnpm db:setup` once to create the table. Server only: never share it. |
 
-Without Supabase, messages go to `.data/submissions.jsonl` while developing. In production the API answers
+Without a database, messages go to `.data/submissions.jsonl` while developing. In production the API answers
 `no_storage`, and the form offers to send the same message on WhatsApp instead.
 
 ## Add a site to the shelf

@@ -3,30 +3,24 @@ import "server-only";
 import { mkdir, appendFile } from "node:fs/promises";
 import path from "node:path";
 
+import { neon } from "@neondatabase/serverless";
+
 import type { Submission } from "@/lib/submission";
 
 export interface SubmissionStore {
   save(submission: Submission): Promise<void>;
 }
 
-/** Supabase, through its REST address: one insert needs no client library. The table is in db/001_submissions.sql. */
-function supabaseStore(url: string, key: string): SubmissionStore {
+/** Neon Postgres, over HTTPS: one insert needs no open connection. The table is in db/001_submissions.sql. */
+function neonStore(url: string): SubmissionStore {
   return {
-    async save(submission) {
-      const response = await fetch(new URL("/rest/v1/submissions", url), {
-        method: "POST",
-        headers: {
-          apikey: key,
-          // New secret keys (sb_secret_…) go in `apikey` alone; the older JWT ones are also a bearer token.
-          ...(key.startsWith("sb_") ? {} : { Authorization: `Bearer ${key}` }),
-          "Content-Type": "application/json",
-          Prefer: "return=minimal",
-        },
-        body: JSON.stringify(submission),
-        cache: "no-store",
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!response.ok) throw new Error(`Supabase answered ${response.status} to a new submission`);
+    async save({ name, contact, kind, link, about, free, locale }) {
+      await neon(url).query(
+        `insert into submissions (name, contact, kind, link, about, free, locale)
+         values ($1, $2, $3, $4, $5, $6, $7)`,
+        [name, contact, kind, link, about, free, locale],
+        { fetchOptions: { cache: "no-store", signal: AbortSignal.timeout(8000) } },
+      );
     },
   };
 }
@@ -46,7 +40,7 @@ const fileStore: SubmissionStore = {
  * offered WhatsApp, with the words they wrote, and is never told that a lost message has arrived.
  */
 export function submissionStore(): SubmissionStore | null {
-  const { SUPABASE_URL: url, SUPABASE_SECRET_KEY: key, NODE_ENV } = process.env;
-  if (url && key) return supabaseStore(url, key);
+  const { DATABASE_URL: url, NODE_ENV } = process.env;
+  if (url) return neonStore(url);
   return NODE_ENV === "production" ? null : fileStore;
 }
