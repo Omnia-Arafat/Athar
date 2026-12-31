@@ -1,5 +1,38 @@
 import { pixelRatio, seeded } from "@/lib/engine/math";
 
+/** How far the edge of open paper dips at `u` across the book, at the top and at the bottom. */
+export function edgeDip(u: number): [number, number] {
+  const q = Math.abs(u - 0.5),
+    e = Math.exp(-q / 0.055),
+    o = Math.pow(q / 0.5, 6) * 3;
+  return [13 * e + o, 9 - 9 * e + o * 0.3];
+}
+
+/** The dips, cut out of the drawing of the book itself. */
+export function drawEdges(body: HTMLCanvasElement, top: HTMLCanvasElement, bottom: HTMLCanvasElement) {
+  const W = body.clientWidth - 120,
+    H = body.clientHeight - 140,
+    h = 14,
+    d = body.width / (W + 120);
+  if (W < 1) return;
+  for (const cv of [top, bottom]) {
+    const low = cv === bottom,
+      c = cv.getContext("2d")!;
+    cv.width = W * d;
+    cv.height = h * d;
+    c.scale(d, d);
+    c.beginPath();
+    c.moveTo(0, low ? h : 0);
+    for (let a = 0; a <= 80; a++) {
+      const dip = edgeDip(a / 80);
+      c.lineTo((W * a) / 80, low ? h - dip[1] : dip[0]);
+    }
+    c.lineTo(W, low ? h : 0);
+    c.clip();
+    c.drawImage(body, 60 * d, (40 + (low ? H - h : 0)) * d, W * d, h * d, 0, 0, W, h);
+  }
+}
+
 /** The book itself in one drawing: its shadow, its cover, and the pages left on each side after `p` turns. */
 export function drawBookBody(cv: HTMLCanvasElement, p: number, one: boolean) {
   const W = cv.clientWidth - 120,
@@ -49,12 +82,7 @@ export function drawBookBody(cv: HTMLCanvasElement, p: number, one: boolean) {
   c.lineWidth = 1.6;
   box(-15.5, -4.5, W + 31, H + 27, 6);
   c.stroke();
-  const cur = (u: number): [number, number] => {
-    const q = Math.abs(u - 0.5),
-      e = one ? 0 : Math.exp(-q / 0.055),
-      o = one ? 0 : Math.pow(q / 0.5, 6) * 3;
-    return [13 * e + o, 9 - 9 * e + o * 0.3];
-  };
+  const cur = (u: number): [number, number] => (one ? [0, 9] : edgeDip(u));
   for (let k = 13; k > 0; k--) {
     const L = -k * (1.2 - p * 0.16),
       R = W + k * (0.35 + p * 0.16),

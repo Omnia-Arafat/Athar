@@ -29,14 +29,16 @@ export function Journey({ t, locale }: { t: Dictionary["journey"]; locale: Local
       const k = (innerHeight - r.top) / (innerHeight * 0.5 + r.height * 0.5);
       setStep(k > 1.1 ? 3 : k > 0.95 ? 2 : k > 0.78 ? 1 : 0);
     };
-    // What floats in the scene floats only while someone can see it.
+    // What floats in the scene floats, and the scroll is followed, only while someone can see it.
     const scene = section.current!;
     const seen = new IntersectionObserver((e) => {
-      scene.toggleAttribute("data-seen", e.at(-1)?.isIntersecting ?? false);
+      const visible = e.at(-1)?.isIntersecting ?? false;
+      scene.toggleAttribute("data-seen", visible);
+      follow();
+      if (visible) addEventListener("scroll", follow, { passive: true });
+      else removeEventListener("scroll", follow);
     });
     seen.observe(scene);
-    follow();
-    addEventListener("scroll", follow, { passive: true });
     return () => {
       seen.disconnect();
       removeEventListener("scroll", follow);

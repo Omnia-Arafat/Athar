@@ -20,7 +20,7 @@ void main(){
  vec3 L=normalize(vec3(cos(azi)*cos(elev),sin(elev),sin(azi)*cos(elev)));
  float sl=L.y/length(L.xz),sh=0.,b=rl(p);vec2 sd=normalize(L.xz);
  float j=h1(gl_FragCoord.xy)*.5+.5;
- for(int i=0;i<14;i++){float s=.013*(float(i)+j);sh=max(sh,smoothstep(0.,.016,rl(p+sd*s)-b-s*sl));}
+ for(int i=0;i<9;i++){float s=.02*(float(i)+j);sh=max(sh,smoothstep(0.,.016,rl(p+sd*s)-b-s*sl));}
  float df=max(dot(n,L),0.)/sin(elev);df=mix(df,min(df,.25),sh*.85);
  float v=mk(p);
  vec3 lit=vec3(.945,.835,.63),dk=vec3(.37,.31,.33);

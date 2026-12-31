@@ -177,13 +177,21 @@
   width: min(300px, 84%);
   transform: rotateX(16deg) rotateY(-10deg);
 }
-.disc {
-  width: 100%;
+/* The shadow stays under the wheel; only the wheel turns, as a picture the browser already has. */
+.rim {
+  position: absolute;
+  inset: 0;
   border-radius: 50%;
   box-shadow:
     0 5px 0 #2f0f57,
     0 10px 0 #2f0f57,
     0 34px 34px -8px rgb(76 24 137 / 0.45);
+}
+.disc {
+  position: relative;
+  display: block;
+  width: 100%;
+  will-change: transform;
 }
 .slice {
   fill: #1e1b1a;
@@ -197,7 +205,7 @@
   left: 50%;
   margin-left: -20px;
   transform-origin: 50% 20%;
-  filter: drop-shadow(0 4px 3px rgb(0 0 0 / 0.25));
+  will-change: transform;
 }
 .chest {
   position: relative;
@@ -228,14 +236,14 @@
 }
 .back {
   transform: translateZ(-58px);
-  filter: brightness(0.6);
+  box-shadow: inset 0 0 0 100px rgb(20 8 0 / 0.42);
 }
 .side {
   top: 0;
   bottom: 0;
   left: 47px;
   width: 116px;
-  filter: brightness(0.78);
+  box-shadow: inset 0 0 0 60px rgb(20 8 0 / 0.24);
 }
 .sideA {
   transform: rotateY(-90deg) translateZ(105px);

@@ -60,6 +60,7 @@ export function Wheel({ t, score, onScore }: GameProps) {
     <div className={`${styles.game} ${styles.two}`}>
       <div className={styles.half}>
         <div className={styles.wheel}>
+          <i className={styles.rim} aria-hidden="true" />
           <svg
             ref={disc}
             className={styles.disc}

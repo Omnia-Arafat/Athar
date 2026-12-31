@@ -32,7 +32,7 @@ export function Fishing({ t, score, onScore }: GameProps) {
     made.frame(performance.now(), 0);
     element.dataset.ready = "true";
     engine.current = made;
-    const stop = runEngine(element, made);
+    const stop = runEngine(element, made, { everyFrame: true });
     return () => {
       stop();
       engine.current = null;

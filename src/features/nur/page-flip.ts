@@ -1,6 +1,8 @@
 import { clamp, mix } from "@/lib/engine/math";
-import { addFrame, setSolo } from "@/lib/engine/ticker";
+import { addFrame, isLite, setSolo } from "@/lib/engine/ticker";
 import { isStill } from "@/lib/preferences";
+
+import { edgeDip } from "./book-body";
 
 interface Turning {
   L: HTMLElement[][];
@@ -12,16 +14,23 @@ interface Turning {
   one: boolean;
 }
 
-function copyCanvases(from: HTMLElement, to: HTMLElement, resize = false) {
+/** Prints the canvases of one page on its copy. A strip gets only its own part of one that fills the page. */
+function copyCanvases(from: HTMLElement, to: HTMLElement, strip?: { x: number; w: number; W: number }) {
   const copies = to.querySelectorAll("canvas");
   from.querySelectorAll("canvas").forEach((source, i) => {
     const copy = copies[i];
     if (!copy || !source.width || !source.height) return;
-    if (resize) {
+    if (!strip || !source.dataset.full) {
       copy.width = source.width;
       copy.height = source.height;
+      copy.getContext("2d")?.drawImage(source, 0, 0);
+      return;
     }
-    copy.getContext("2d")?.drawImage(source, 0, 0);
+    const d = source.width / strip.W;
+    copy.width = Math.ceil(strip.w * d);
+    copy.height = source.height;
+    copy.style.cssText = `position:absolute;inset:auto;top:0;left:${strip.x}px;width:${copy.width / d}px;height:100%`;
+    copy.getContext("2d")?.drawImage(source, -Math.round(strip.x * d), 0);
   });
 }
 const shadeOf = (strip: HTMLElement, side: 0 | 1) => strip.children[side]!.lastElementChild as HTMLElement;
@@ -50,16 +59,17 @@ export class PageFlip {
       H = sh.clientHeight;
     if (isStill() || !W) return commit();
     const fw = i > a,
-      N = one ? 1 : Math.min(2, Math.abs(i - a)),
+      N = one || isLite() ? 1 : Math.min(2, Math.abs(i - a)),
       P = one ? W : W / 2,
       X = one ? W : W / 2,
-      K = one ? 8 : 10,
+      K = one ? 7 : 8,
       w = P / K,
       L: HTMLElement[][] = [],
       A = this.shot(),
       pp = document.createElement("div");
     pp.className = this.paperClass;
     const hold = this.cutOut(A, 0, W, W, H);
+    if (!one) hold.style.clipPath = this.outline(0, 1);
     this.holder.append(hold);
     const strips = (front: HTMLElement, back: HTMLElement) =>
       Array.from({ length: K }, (_, k) => {
@@ -72,10 +82,13 @@ export class PageFlip {
           "px;height:" +
           H +
           "px;transform-origin:100% 50%";
+        // The edge dips near the spine, so the strips there are a little shorter.
+        const dip = one ? [0, 0] : edgeDip(0.5 - ((k + 0.5) / K) * 0.5);
         const fc = this.cutOut(front, X - (k + 1) * w - 1.5, w + 1.8, W, H),
           bc = this.cutOut(back, one ? k * w : X + k * w - 0.3, w + 1.8, W, H);
         for (const q of [fc, bc]) {
           Object.assign(q.style, { inset: "0", backfaceVisibility: "hidden" });
+          if (!one) q.style.clipPath = `inset(${dip[0]!.toFixed(1)}px 0 ${dip[1]!.toFixed(1)}px)`;
           const d = document.createElement("i");
           d.style.cssText = "position:absolute;inset:0;background:#2E1804;opacity:0";
           q.append(d);
@@ -104,6 +117,7 @@ export class PageFlip {
         if (!(one && fw)) {
           const st = one ? hold : this.cutOut(A, fw ? X : 0, P, W, H);
           st.style.left = (fw ? X : 0) + "px";
+          if (!one) st.style.clipPath = this.outline(fw ? 0.5 : 0, fw ? 1 : 0.5);
           box.append(st);
         }
         const g = document.createElement("div");
@@ -111,7 +125,7 @@ export class PageFlip {
           "position:absolute;inset:0;opacity:0;transform:translateZ(.4px);background:linear-gradient(90deg,transparent 4%,rgba(46,24,4,.55) 50%,transparent 96%)";
         box.append(g);
         L.forEach((l) => box.append(...l));
-        this.turning = { L, fw, N, w, g, t0: performance.now(), one };
+        this.turning = { L, fw, N, w, g, t0: 0, one };
         setSolo(this.frame);
         this.stopFrame = addFrame(this.frame);
       }),
@@ -129,15 +143,31 @@ export class PageFlip {
   /** The page as it is now, canvases included, to be printed on the bending leaf. */
   private shot() {
     const copy = this.sheet.cloneNode(true) as HTMLElement;
-    copyCanvases(this.sheet, copy, true);
+    copyCanvases(this.sheet, copy);
+    const W = this.sheet.clientWidth;
+    const copies = copy.querySelectorAll("canvas");
+    this.sheet.querySelectorAll("canvas").forEach((source, i) => {
+      if (source.clientWidth === W) copies[i]!.dataset.full = "true";
+    });
     return copy;
+  }
+
+  /** The dipping edge of the paper between two places across the book, as a cut. */
+  private outline(from: number, to: number) {
+    const at = Array.from({ length: 41 }, (_, i) => i / 40);
+    const side = (low: 0 | 1) =>
+      at.map((v) => {
+        const dip = edgeDip(from + (to - from) * v)[low].toFixed(1);
+        return `${(v * 100).toFixed(1)}% ${low ? `calc(100% - ${dip}px)` : `${dip}px`}`;
+      });
+    return `polygon(${[...side(0), ...side(1).reverse()].join(",")})`;
   }
 
   /** A strip `w` wide from `x`, of a page W by H. */
   private cutOut(page: HTMLElement, x: number, w: number, W: number, H: number) {
     const strip = document.createElement("div"),
       copy = page.cloneNode(true) as HTMLElement;
-    copyCanvases(page, copy);
+    copyCanvases(page, copy, { x, w, W });
     strip.style.cssText = `position:absolute;top:0;overflow:hidden;width:${w}px;height:${H}px`;
     copy.style.cssText = `position:absolute;inset:auto;top:0;left:${-x}px;width:${W}px;height:${H}px`;
     strip.append(copy);
@@ -149,7 +179,7 @@ export class PageFlip {
     if (!f) return;
     const D = f.one ? 1000 : 1250,
       S = 170,
-      T = n - f.t0;
+      T = n - (f.t0 ||= n);
     let mx = 0;
     f.L.forEach((l, j) => {
       const q = clamp((T - j * S) / D, 0, 1),

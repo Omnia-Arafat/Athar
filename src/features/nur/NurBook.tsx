@@ -3,10 +3,9 @@
 import { useEffect, useImperativeHandle, useRef, type ReactNode, type Ref } from "react";
 import { flushSync } from "react-dom";
 
-import { clamp } from "@/lib/engine/math";
-import { isStill, onStillChange } from "@/lib/preferences";
+import { onStillChange } from "@/lib/preferences";
 
-import { drawBookBody, paperGrain } from "./book-body";
+import { drawBookBody, drawEdges, paperGrain } from "./book-body";
 import styles from "./NurBook.module.css";
 import { PageFlip } from "./page-flip";
 
@@ -36,6 +35,8 @@ export function NurBook({
 }) {
   const book = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLCanvasElement>(null);
+  const top = useRef<HTMLCanvasElement>(null);
+  const bottom = useRef<HTMLCanvasElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const leaves = useRef<HTMLDivElement>(null);
   const flip = useRef<PageFlip | null>(null);
@@ -49,31 +50,20 @@ export function NurBook({
 
   useEffect(() => {
     book.current!.style.setProperty("--g", paperGrain());
-    // The book leans a little towards the pointer.
-    const lean = (e: PointerEvent) => {
-      if (isStill()) return;
-      const r = book.current!.parentElement!.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight) return;
-      const x = clamp((e.clientX - r.left) / r.width - 0.5, -1, 1);
-      const y = clamp((e.clientY - r.top) / r.height - 0.5, -1, 1);
-      book.current!.style.setProperty("--ry", `${(x * 7).toFixed(2)}deg`);
-      book.current!.style.setProperty("--rx", `${(-y * 5).toFixed(2)}deg`);
-    };
-    addEventListener("pointermove", lean, { passive: true });
-    const unsubscribe = onStillChange(() => {
-      flip.current?.stop();
-      book.current?.style.removeProperty("--ry");
-      book.current?.style.removeProperty("--rx");
-    });
+    const unsubscribe = onStillChange(() => flip.current?.stop());
     return () => {
-      removeEventListener("pointermove", lean);
       unsubscribe();
       flip.current?.stop();
     };
   }, []);
 
   useEffect(() => {
-    const draw = () => body.current && drawBookBody(body.current, page, matchMedia(ONE_PAGE).matches);
+    const draw = () => {
+      if (!body.current) return;
+      const one = matchMedia(ONE_PAGE).matches;
+      drawBookBody(body.current, page, one);
+      if (!one) drawEdges(body.current, top.current!, bottom.current!);
+    };
     const sized = new ResizeObserver(draw);
     sized.observe(body.current!);
     return () => sized.disconnect();
@@ -87,6 +77,8 @@ export function NurBook({
         <div ref={sheet} className={styles.sheet}>
           {children}
         </div>
+        <canvas ref={top} className={`${styles.edge} ${styles.edgeTop}`} aria-hidden="true" />
+        <canvas ref={bottom} className={`${styles.edge} ${styles.edgeBottom}`} aria-hidden="true" />
         <button className={styles.corner} type="button" aria-label={turnLabel} onClick={onTurn} />
         <div ref={leaves} className={styles.leaves} aria-hidden="true" inert />
       </div>

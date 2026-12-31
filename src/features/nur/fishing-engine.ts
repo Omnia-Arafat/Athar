@@ -170,14 +170,15 @@ export class FishingEngine implements Engine {
         g.bub.push([f.x + (f.d > 0 ? 116 : 6), y + 24, 2 + Math.random() * 3]);
     });
     // البحر
-    const d = pixelRatio();
+    const d = pixelRatio(1.5);
     if (cv.width !== Math.round(W * d)) {
       cv.width = Math.round(W * d);
       cv.height = Math.round(H * d);
     }
-    const o = cv.getContext("2d")!;
+    const o = cv.getContext("2d", { alpha: false })!;
     o.setTransform(d, 0, 0, d, 0, 0);
-    o.clearRect(0, 0, W, H);
+    o.fillStyle = "#cdf3f8";
+    o.fillRect(0, 0, W, H);
     const wave = (y: number, a: number, l: number, s: number, col: string | CanvasGradient) => {
       o.fillStyle = col;
       o.beginPath();

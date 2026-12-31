@@ -148,7 +148,7 @@ export class SandEngine implements Engine {
     const W = this.hero.clientWidth,
       Hh = this.hero.clientHeight;
     if (!W) return;
-    const dp = Math.min(devicePixelRatio || 1, 1.5) * this.quality;
+    const dp = Math.min(devicePixelRatio || 1, 1.25) * this.quality;
     if (this.program) {
       this.canvas.width = W * dp;
       this.canvas.height = Hh * dp;
@@ -470,23 +470,23 @@ export class SandEngine implements Engine {
     if (!this.program || !this.half) return;
     const live = n - this.trailAt < 9000,
       act = this.trailChanged || this.writing;
-    if (isStill() ? !(this.dirty > 0 || this.trailChanged) : !act && n - this.drawnAt < 38) return;
+    if (isStill() ? !(this.dirty > 0 || this.trailChanged) : !act && n - this.drawnAt < 60) return;
     const dt = n - (this.drawnAt || n);
     this.drawnAt = n;
     if (this.dirty > 0) this.dirty--;
     if (act && dt < 200) {
       this.average = mix(this.average, dt, 0.06);
-      if (this.average > 34 && this.quality > 0.5 && n - this.startedAt > 6000) {
+      if (this.average > 24 && this.quality > 0.5 && n - this.startedAt > 1500) {
         this.quality *= 0.75;
         this.average = 16;
         this.measure();
       }
     }
     const { gl: g, uniform: u } = this.program;
-    if (live && !isStill() && n - this.fadedAt > 60) {
+    if (live && !isStill() && n - this.fadedAt > 90) {
       this.fadedAt = n;
       const c = this.trailMask.getContext("2d")!;
-      c.fillStyle = "rgba(0,0,0,.018)";
+      c.fillStyle = "rgba(0,0,0,.027)";
       c.fillRect(0, 0, this.trailMask.width, this.trailMask.height);
       this.trailChanged = true;
     }
