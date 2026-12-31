@@ -10,7 +10,7 @@ import { clamp } from "@/lib/engine/math";
 import { EASE, play } from "@/lib/motion";
 import { isStill } from "@/lib/preferences";
 
-import { SitePanel } from "./panels";
+import { SitePanel, warmPanels } from "./panels";
 import { SITES_ID, useShelf } from "./shelf-context";
 import { SiteObject } from "./SiteObject";
 import styles from "./Sites.module.css";
@@ -58,6 +58,16 @@ export function SitesSection({ t, locale }: { t: Dictionary; locale: Locale }) {
     sized.observe(el);
     sized.observe(el.firstElementChild!);
     return () => sized.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const near = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      near.disconnect();
+      warmPanels();
+    });
+    near.observe(stage.current!);
+    return () => near.disconnect();
   }, []);
 
   const pull = (way: 1 | -1) => {

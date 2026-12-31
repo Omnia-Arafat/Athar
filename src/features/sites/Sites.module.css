@@ -103,6 +103,9 @@
 .panel[data-current="true"] {
   z-index: 2;
 }
+.panel[inert] * {
+  animation-play-state: paused !important;
+}
 .panel > * {
   height: 100%;
 }

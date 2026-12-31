@@ -48,7 +48,13 @@ export function ShelfProvider({ sites, children }: { sites: Site[]; children: Re
       setState((s) => {
         const first = kind && s.current.kind !== kind ? sites.find((x) => x.kind === kind) : null;
         if (!first) return { ...s, filter: kind };
-        return { ...s, filter: kind, current: first, leaving: isStill() ? null : s.current, opening: "fade" };
+        return {
+          ...s,
+          filter: kind,
+          current: first,
+          leaving: isStill() ? null : s.current,
+          opening: "bloom",
+        };
       }),
     [sites],
   );

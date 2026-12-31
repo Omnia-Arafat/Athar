@@ -15,6 +15,8 @@ export function runEngine(box: Element, engine: Engine, margin = "120px") {
   let stop: (() => void) | null = null;
   let held = 0;
   const frame: Frame = (now, dt) => {
+    // Being covered by what replaces it: its last picture is enough, and the opening keeps the time.
+    if (box.closest("[inert]")) return;
     if (isLite() && !held) return void (held = dt || 0.001);
     engine.frame(now, held + dt);
     held = 0;
