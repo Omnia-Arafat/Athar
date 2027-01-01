@@ -97,7 +97,8 @@ export class FishingEngine implements Engine {
       fs = this.fish;
     const g = (this.sea ??= this.start(W, T));
     const c = g.c,
-      lane = (i: number) => T + 18 + i * ((H - T - 104) / 4);
+      // The lowest fish stays above the folded corner of the page, which would take its presses.
+      lane = (i: number) => T + 8 + i * ((H - T - 130) / 4);
     if (isStill()) dt = c ? 2000 : 0;
     // القارب يتبع المؤشر، والسنّارة تتدلّى منه
     const r = this.box.getBoundingClientRect(),
